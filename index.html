@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat-Tetris</title>
+<meta name="claude:search" content="A falling-block puzzle race for phones, similar to Tetris, where every piece is a whole cartoon cat. The player types a name, picks one of four pastel or night colour themes, pets a cat to start, and races to 6,000 points in the fastest time. Has music, sound effects and a record book of best times.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#F9D9CF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cat-Tetris">
+<meta name="description" content="Race to 6,000 points with a pile of cats.">
+<meta property="og:title" content="Cat-Tetris">
+<meta property="og:description" content="Race to 6,000 points with a pile of cats. Can you beat the best time?">
+<meta property="og:image" content="https://cad-dave.github.io/cat-tetris-3/img/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-cat="peach">
+<main id="app">
+
+  <section id="home" class="screen">
+    <h1>Cat-Tetris</h1>
+    <p class="sub">Race to 6,000 points</p>
+    <img class="perch big" alt="">
+    <div class="card">
+      <h2>Record book</h2>
+      <ol class="records" id="homeRecords"></ol>
+    </div>
+    <label for="player" id="nameLabel">Your name</label>
+    <input id="player" type="text" maxlength="10" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type your name">
+    <button id="play" class="main" type="button">Play</button>
+  </section>
+
+  <section id="themes" class="screen" hidden>
+    <button class="round back" data-go="home" type="button" aria-label="Back"><svg viewBox="0 0 22 22"><path d="M14 4 L7 11 L14 18"/></svg></button>
+    <h1>Choose your theme</h1>
+    <div class="grid" id="themeGrid"></div>
+  </section>
+
+  <section id="pet" class="screen" hidden>
+    <button class="round back" data-go="themes" type="button" aria-label="Back"><svg viewBox="0 0 22 22"><path d="M14 4 L7 11 L14 18"/></svg></button>
+    <h1 id="ready">Ready to race?</h1>
+    <button id="petCat" type="button">
+      <span class="photo"><img src="img/pet.jpg" alt="" draggable="false"></span>
+      <span class="hearts" id="hearts"></span>
+      <span class="pill" id="petLabel">Pet me to start</span>
+    </button>
+    <div class="beat" id="beat"></div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="hud">
+      <div class="stat time"><span>Time</span><b id="time">0:00.0</b></div>
+      <div class="stat best"><span id="bestName">Best</span><b id="best">None yet</b></div>
+      <div class="stat mid"><span>Level</span><b id="level">1</b></div>
+      <div class="stat mid"><span>Lines</span><b id="lines">0</b></div>
+      <button id="pause" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 22 22"><path d="M7 4 V18 M15 4 V18"/></svg></button>
+    </div>
+    <div class="hud2">
+      <div class="score"><span>Score</span><b><i id="score">0</i> <small>/ 6,000</small></b><div class="bar"><div id="bar"></div></div></div>
+      <img class="perch" id="gameCat" alt="">
+      <div class="next"><span>Next</span><canvas id="next"></canvas></div>
+    </div>
+    <div class="well" id="well">
+      <div class="frame" id="frame"><canvas id="board"></canvas><div id="shout" aria-live="polite"></div></div>
+    </div>
+    <div class="pad">
+      <button data-act="ccw" class="soft" type="button" aria-label="Rotate left"><svg viewBox="0 0 34 34" class="flip"><path d="M27 17 A10 10 0 1 1 22.5 8.6"/><path class="fill" d="M20 2 L28 9 L18 13 Z"/></svg></button>
+      <button data-act="cw" class="soft" type="button" aria-label="Rotate right"><svg viewBox="0 0 34 34"><path d="M27 17 A10 10 0 1 1 22.5 8.6"/><path class="fill" d="M20 2 L28 9 L18 13 Z"/></svg></button>
+      <button data-act="left" class="main" type="button" aria-label="Move left"><svg viewBox="0 0 34 34"><path d="M21 7 L11 17 L21 27"/></svg></button>
+      <button data-act="right" class="main" type="button" aria-label="Move right"><svg viewBox="0 0 34 34"><path d="M13 7 L23 17 L13 27"/></svg></button>
+      <button data-act="down" class="soft down" type="button" aria-label="Move down"><svg viewBox="0 0 34 34"><path d="M17 7 V26 M9 18 L17 26 L25 18"/></svg></button>
+    </div>
+    <div class="cover" id="paused" hidden>
+      <img class="perch big" alt="">
+      <h1>Pawsed</h1>
+      <p class="sub">Taking a cat nap</p>
+      <button id="resume" class="main" type="button">Keep racing</button>
+      <button id="restart" class="soft" type="button">Start over</button>
+      <button class="plain" data-go="home" type="button">Home</button>
+    </div>
+  </section>
+
+  <section id="finish" class="screen" hidden>
+    <img class="perch big" alt="">
+    <h1 id="finishTitle"></h1>
+    <div class="huge" id="finishTime"></div>
+    <p class="sub" id="finishSub"></p>
+    <div id="savedAs">
+      <span class="lab">Saved to the record book as</span>
+      <div class="saved" id="savedRow"><b id="savedName"></b><button id="change" type="button">Change</button></div>
+      <form class="saved" id="renameForm" hidden><input id="rename" type="text" maxlength="10" aria-label="Name for the record book" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button type="submit">Save</button></form>
+    </div>
+    <div class="card flat"><h2>Record book</h2><ol class="records" id="finishRecords"></ol></div>
+    <button id="again" class="main" type="button">Play again</button>
+    <button class="plain" data-go="home" type="button">Home</button>
+  </section>
+
+</main>
+<script src="game.js"></script>
+</body>
+</html>
