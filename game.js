@@ -394,7 +394,7 @@ function drawThemes() {
 const cat = $('petCat'); let rub = null, rubTimer = 0, startedAt = 0;
 const SPOTS = [[72, 14], [14, 20], [45, 3], [80, 44], [6, 48]];
 function purr(n) {
-  $('petLabel').textContent = n ? 'Purrrr...' : 'or tap to start'; $('petHint').textContent = n ? 'Bonus! Extra long cats' : 'Pet me for extra long cats!';
+  $('petLabel').textContent = n ? 'Purrrr...' : 'or tap to start';
   const h = $('hearts'); while (h.children.length > n) h.lastChild.remove();
   while (h.children.length < n) { const [x, y] = SPOTS[h.children.length]; h.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" style="left:${x}%;top:${y}%"><path d="M12 21 C4 15 2 11 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11 20 15 12 21 Z"/></svg>`); }
 }
