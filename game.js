@@ -73,7 +73,9 @@ const records = {
       for (const [k, rec] of Object.entries(this.waiting)) if (!all[k] || rec.time < all[k].time) all[k] = rec;
       this.all = all; this.online = true; this.keep();
     } catch (e) { this.online = false; console.warn('Shared record book not reached:', e.message); }
+    $('state').textContent = this.online ? '' : 'Can\'t reach the shared book. Showing times from this phone only.';
     if (JSON.stringify(this.list()) === before) return;
+    if (!$('finish').hidden) showFinishBook();
     if (!$('home').hidden) showRecords($('homeRecords'), name);
     if (!$('pet').hidden && !rub) showBeat();
   },
@@ -340,7 +342,7 @@ function pause() {
 function resume() { if (!run || !run.paused) return; run.paused = false; $('paused').hidden = true; sound.release(); go(); }
 $('pause').onclick = pause; $('resume').onclick = resume;
 $('restart').onclick = () => { sound.stopMusic(); $('paused').hidden = true; start(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!$('finish').hidden && $('renameForm').hidden) { $('change').hidden = true; records.sync(); } if (run && !run.over && !$('game').hidden) pause(); else sound.hold(); } else if (!(run && run.paused)) sound.release(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sendNow(); if (run && !run.over && !$('game').hidden) pause(); else sound.hold(); } else if (!(run && run.paused)) sound.release(); });
 
 /* ---------- Screens ---------- */
 let name = store.get('name', ''), theme = store.get('theme', 'peach'), saved = null;
@@ -356,6 +358,14 @@ function show(id) {
     showBeat(); purr(0);
   }
 }
+// Finish screen: the time goes to the shared book by itself, unless the player is changing the name
+let sendTimer = 0;
+function showFinishBook() {
+  const won = !$('savedAs').hidden, b = records.best();
+  showRecords($('finishRecords'), won ? name : null);
+  if (won && $('finishTitle').textContent === 'New record!' && b && records.key(b.name) !== records.key(name)) $('finishTitle').textContent = 'You did it!';
+}
+function sendNow() { clearTimeout(sendTimer); if ($('finish').hidden || !$('renameForm').hidden) return; $('change').hidden = true; records.sync(); }
 function showBeat() {
   const b = records.best(), t = document.createElement('b');
   t.textContent = b ? clock(b.time) : 'Be the first!'; $('beat').replaceChildren(b ? 'Time to beat' : '', t, b ? 'by ' + b.name : '');
@@ -424,19 +434,19 @@ function finish(title, big, sub, won) {
     if (run !== r || $('game').hidden) return;
     $('finishTitle').textContent = title; $('finishTime').textContent = big; $('finishSub').textContent = sub; $('savedAs').hidden = !won;
     $('savedName').textContent = name; $('savedRow').hidden = false; $('change').hidden = false; $('renameForm').hidden = true; $('again').textContent = won ? 'Play again' : 'Try again';
-    show('finish'); showRecords($('finishRecords'), won ? name : null);
+    show('finish'); showFinishBook(); clearTimeout(sendTimer); sendTimer = setTimeout(sendNow, 3000);
   }, 900);
 }
 $('again').onclick = () => { sound.hushFx(); show('pet'); };
-$('change').onclick = () => { $('savedRow').hidden = true; $('renameForm').hidden = false; $('rename').value = name; $('rename').focus(); $('rename').select(); };
+$('change').onclick = () => { clearTimeout(sendTimer); $('savedRow').hidden = true; $('renameForm').hidden = false; $('rename').value = name; $('rename').focus(); $('rename').select(); };
 $('renameForm').onsubmit = (e) => {
   e.preventDefault(); const n = $('rename').value.trim().slice(0, 10); if (!n || !saved) return;
   if (records.key(n) !== records.key(saved.name)) { records.unqueue(saved.name); records.put(saved.name, saved.before); saved.before = records.of(n); saved.name = n; records.add(n, saved.time); }
-  name = n; store.set('name', n); $('savedName').textContent = n; $('renameForm').hidden = true; $('savedRow').hidden = false; showRecords($('finishRecords'), n);
+  name = n; store.set('name', n); $('savedName').textContent = n; $('renameForm').hidden = true; $('savedRow').hidden = false; showFinishBook(); sendNow();
 };
 
 // Keep the list fresh: when someone comes back to the game, and every 20 seconds while they wait on the home screen
-const refresh = () => { if (!document.hidden && (!$('home').hidden || !$('pet').hidden)) records.sync(); };
+const refresh = () => { if (!document.hidden && (!$('home').hidden || !$('pet').hidden || (!$('finish').hidden && ($('savedAs').hidden || $('change').hidden)))) records.sync(); };
 document.addEventListener('visibilitychange', refresh); window.addEventListener('pageshow', refresh); window.addEventListener('focus', refresh); window.addEventListener('online', refresh);
 setInterval(refresh, 20000);
 

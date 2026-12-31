@@ -111,3 +111,4 @@ form.saved{padding-left:6px}.saved input{height:44px;border-radius:12px;flex:1}
 @media (max-height:640px){.screen{padding-top:12px;padding-bottom:14px}#home .big{width:112px}.stat b{font-size:18px}.time b{font-size:22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#shout.on{animation:shout 1s!important}}
 @media (max-height:600px){.pad{grid-template-rows:49px 49px;gap:8px 12px;margin-top:8px}.pad .main svg{height:44px;width:44px}.hud2{height:48px}#gameCat{width:88px;height:64px}#game{padding:4px 12px 8px}}
+#state{font-size:14px;font-weight:500;line-height:1.3}#state:empty{display:none}
