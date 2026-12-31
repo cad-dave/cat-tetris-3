@@ -17,7 +17,7 @@
 <meta property="og:description" content="Race to 6,000 points with a pile of cats. Can you beat the best time?">
 <meta property="og:image" content="https://cad-dave.github.io/cat-tetris-3/img/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-cat="peach">
 <main id="app">
@@ -69,8 +69,7 @@
       <div class="frame" id="frame"><canvas id="board"></canvas><div id="shout" aria-live="polite"></div></div>
     </div>
     <div class="pad">
-      <button data-act="ccw" class="soft" type="button" aria-label="Rotate left"><svg viewBox="0 0 34 34" class="flip"><path d="M27 17 A10 10 0 1 1 22.5 8.6"/><path class="fill" d="M20 2 L28 9 L18 13 Z"/></svg></button>
-      <button data-act="cw" class="soft" type="button" aria-label="Rotate right"><svg viewBox="0 0 34 34"><path d="M27 17 A10 10 0 1 1 22.5 8.6"/><path class="fill" d="M20 2 L28 9 L18 13 Z"/></svg></button>
+      <button data-act="cw" class="soft" type="button" aria-label="Rotate"><svg viewBox="0 0 34 34"><path d="M27 17 A10 10 0 1 1 22.5 8.6"/><path class="fill" d="M20 2 L28 9 L18 13 Z"/></svg></button>
       <button data-act="left" class="main" type="button" aria-label="Move left"><svg viewBox="0 0 34 34"><path d="M21 7 L11 17 L21 27"/></svg></button>
       <button data-act="right" class="main" type="button" aria-label="Move right"><svg viewBox="0 0 34 34"><path d="M13 7 L23 17 L13 27"/></svg></button>
       <button data-act="down" class="soft down" type="button" aria-label="Move down"><svg viewBox="0 0 34 34"><path d="M17 7 V26 M9 18 L17 26 L25 18"/></svg></button>
@@ -101,6 +100,6 @@
   </section>
 
 </main>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
