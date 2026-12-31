@@ -17,7 +17,7 @@
 <meta property="og:description" content="Race to 4,500 points with a pile of cats. Can you beat the best time?">
 <meta property="og:image" content="https://cad-dave.github.io/cat-tetris-3/img/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-cat="peach">
 <main id="app">
@@ -102,6 +102,12 @@
   </section>
 
 </main>
-<script src="game.js?v=9"></script>
+<script>
+// If something breaks, say so on the home screen instead of leaving buttons that do nothing
+function oops(t) { var s = document.getElementById('state'); if (s) s.textContent = 'Game problem: ' + t; }
+window.onerror = function (m, src, line) { oops(m + ' (line ' + line + ')'); };
+window.addEventListener('load', function () { setTimeout(function () { var s = document.getElementById('state'); if (!window.catReady && s && !s.textContent) oops('the game file did not load. Please reload the page.'); }, 1500); });
+</script>
+<script src="game.js?v=10"></script>
 </body>
 </html>

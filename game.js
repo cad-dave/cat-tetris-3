@@ -1,4 +1,4 @@
-{
+(() => {
 'use strict';
 
 /* ---------- Settings you can tweak ---------- */
@@ -385,8 +385,17 @@ for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => { soun
 
 const nudge = (on) => { $('nameLabel').textContent = on ? 'Enter your name to play' : 'Your name'; $('nameLabel').classList.toggle('bad', on); $('player').classList.toggle('bad', on); };
 $('player').oninput = () => { name = $('player').value.slice(0, 10); store.set('name', name.trim()); if (name.trim()) nudge(false); };
-function play() { if (!name.trim()) { nudge(true); $('player').focus(); return; } name = name.trim(); $('player').blur(); show('themes'); drawThemes(); }
+function play() { name = $('player').value.slice(0, 10); store.set('name', name.trim()); if (!name.trim()) { nudge(true); $('player').focus(); return; } name = name.trim(); $('player').blur(); show('themes'); drawThemes(); }
 $('play').onclick = play;
+// iPhone Safari can swallow the click after typing, so a finger lifting off the button counts too
+$('play').addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0], b = $('play').getBoundingClientRect(); if (!e.cancelable) return;
+  e.preventDefault(); if (t.clientX >= b.left && t.clientX <= b.right && t.clientY >= b.top && t.clientY <= b.bottom) play();
+}, { passive: false });
+// While typing on a phone, only the name box and Play show, so the keyboard never covers the button
+let typingTimer = 0;
+$('player').addEventListener('focus', () => { clearTimeout(typingTimer); if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('typing'); });
+$('player').addEventListener('blur', () => { typingTimer = setTimeout(() => document.body.classList.remove('typing'), 300); });
 $('player').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); play(); } };
 
 $('themeGrid').innerHTML = THEMES.map(([id, label]) => `<button type="button" data-cat="${id}"><span class="mini"><img src="img/perch-${id}.webp" alt=""><div><canvas width="480" height="200"></canvas></div></span>${label}</button>`).join('');
@@ -460,4 +469,5 @@ document.addEventListener('visibilitychange', refresh); window.addEventListener(
 setInterval(refresh, 20000);
 
 setTheme(theme); show('home');
-}
+window.catReady = true;
+})();
