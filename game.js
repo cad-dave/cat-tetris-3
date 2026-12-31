@@ -58,6 +58,7 @@ const records = {
   // Sends any times still waiting, then loads everyone's. Offline, the times stay on this phone until next time.
   sync() { return this.busy ||= this.run().finally(() => { this.busy = null; }); },
   async run() {
+    const before = JSON.stringify(this.list());
     try {
       const all = await this.fetchAll();
       for (const [k, rec] of Object.entries(this.waiting)) {
@@ -71,6 +72,7 @@ const records = {
       for (const [k, rec] of Object.entries(this.waiting)) if (!all[k] || rec.time < all[k].time) all[k] = rec;
       this.all = all; this.online = true; this.keep();
     } catch (e) { this.online = false; console.warn('Shared record book not reached:', e.message); }
+    if (JSON.stringify(this.list()) === before) return;
     if (!$('home').hidden) showRecords($('homeRecords'), name);
     if (!$('pet').hidden && !rub) showBeat();
   },
@@ -431,6 +433,11 @@ $('renameForm').onsubmit = (e) => {
   if (records.key(n) !== records.key(saved.name)) { records.unqueue(saved.name); records.put(saved.name, saved.before); saved.before = records.of(n); saved.name = n; records.add(n, saved.time); }
   name = n; store.set('name', n); $('savedName').textContent = n; $('renameForm').hidden = true; $('savedRow').hidden = false; showRecords($('finishRecords'), n);
 };
+
+// Keep the list fresh: when someone comes back to the game, and every 20 seconds while they wait on the home screen
+const refresh = () => { if (!document.hidden && (!$('home').hidden || !$('pet').hidden)) records.sync(); };
+document.addEventListener('visibilitychange', refresh); window.addEventListener('pageshow', refresh); window.addEventListener('focus', refresh); window.addEventListener('online', refresh);
+setInterval(refresh, 20000);
 
 setTheme(theme); show('home');
 }
