@@ -78,7 +78,7 @@ input.bad{border-color:var(--bad)}
 #pause{width:44px;height:44px}
 .hud2{width:100%;height:56px;display:grid;grid-template-columns:1fr 104px 1fr;gap:6px;align-items:end;position:relative;z-index:2}
 .score{align-self:start;line-height:1.1;white-space:nowrap;display:flex;flex-direction:column}.score b{font-size:21px;font-weight:800}.score i{font-style:normal}.score small{font-size:13px;font-weight:600}
-.bar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--board) 50%,var(--frame));overflow:hidden;margin-top:2px;max-width:112px}
+.bar{height:7px;border-radius:4px;background:var(--shade);background:color-mix(in srgb,var(--board) 50%,var(--frame));overflow:hidden;margin-top:2px;max-width:112px}
 .bar div{height:100%;width:0;background:var(--main);transition:width .2s}
 #gameCat{width:104px;height:75px;margin-bottom:-14px;pointer-events:none}
 .next{align-self:start;justify-self:end;text-align:center;display:flex;flex-direction:column;align-items:center}

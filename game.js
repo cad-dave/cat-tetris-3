@@ -294,9 +294,9 @@ function drawNext() {
 }
 function fit() {
   if ($('game').hidden) return;
-  const w = $('well'), size = Math.max(10, Math.floor(Math.min((w.clientHeight - 10) / ROWS, (w.clientWidth - 12) / COLS)));
-  const d = Math.min(3, window.devicePixelRatio || 1); cell = size;
-  board.width = COLS * size * d; board.height = ROWS * size * d; board.style.width = COLS * size + 'px'; board.style.height = ROWS * size + 'px';
+  const w = $('well'), d = Math.min(3, window.devicePixelRatio || 1);
+  const size = Math.max(10, Math.floor(Math.min((w.clientHeight - 10) / ROWS, (w.clientWidth - 12) / COLS) * d) / d); cell = size; // whole screen pixels, so the cats stay sharp
+  board.width = Math.round(COLS * size * d); board.height = Math.round(ROWS * size * d); board.style.width = COLS * size + 'px'; board.style.height = ROWS * size + 'px';
   bctx.setTransform(d, 0, 0, d, 0, 0); draw();
 }
 const sizer = new ResizeObserver(fit); sizer.observe($('well'));
@@ -333,6 +333,12 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => { if (KEYS[e.code]) letGo(KEYS[e.code]); });
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+
+// iPhone Safari: stop edge swipes, double taps and pinches from moving or zooming the page during a race
+$('game').addEventListener('touchstart', (e) => { if (e.cancelable && !e.target.closest('#pause, .cover')) e.preventDefault(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, (e) => { if (!e.target.closest?.('input')) e.preventDefault(); }, { passive: false });
+// ...and put the page back where it belongs after the keyboard closes
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input')) window.scrollTo(0, 0); }, 100));
 
 /* ---------- Pause ---------- */
 function pause() {
