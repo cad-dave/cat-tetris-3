@@ -17,7 +17,7 @@
 <meta property="og:description" content="Race to 4,500 points with a pile of cats. Can you beat the best time?">
 <meta property="og:image" content="https://cad-dave.github.io/cat-tetris-3/img/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-cat="peach">
 <main id="app">
@@ -45,10 +45,11 @@
   <section id="pet" class="screen" hidden>
     <button class="round back" data-go="themes" type="button" aria-label="Back"><svg viewBox="0 0 22 22"><path d="M14 4 L7 11 L14 18"/></svg></button>
     <h1 id="ready">Ready to race?</h1>
+    <p class="hint" id="petHint">Pet me for extra long cats!</p>
     <button id="petCat" type="button">
       <span class="photo"><img src="img/pet.jpg" alt="" draggable="false"></span>
       <span class="hearts" id="hearts"></span>
-      <span class="pill" id="petLabel">Pet me to start</span>
+      <span class="pill" id="petLabel">or tap to start</span>
     </button>
     <div class="beat" id="beat"></div>
   </section>
@@ -101,6 +102,6 @@
   </section>
 
 </main>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

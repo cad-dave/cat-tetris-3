@@ -94,7 +94,7 @@ function showRecords(el, me) {
 /* ---------- Sound ---------- */
 const sound = {
   ctx: null, buf: {}, music: null, musicGain: null, fx: null, wantMusic: false,
-  files: { music: 0.5, clear: 0.8, roar: 1, levelclear: 1, gameover: 0.6, cheer1: 1.3 },
+  files: { music: 0.5, clear: 0.8, roar: 1, levelclear: 1, gameover: 0.6, cheer1: 1.3, purr: 1 },
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -394,7 +394,7 @@ function drawThemes() {
 const cat = $('petCat'); let rub = null, rubTimer = 0, startedAt = 0;
 const SPOTS = [[72, 14], [14, 20], [45, 3], [80, 44], [6, 48]];
 function purr(n) {
-  $('petLabel').textContent = n ? 'Purrrr...' : 'Pet me to start';
+  $('petLabel').textContent = n ? 'Purrrr...' : 'or tap to start'; $('petHint').textContent = n ? 'Bonus! Extra long cats' : 'Pet me for extra long cats!';
   const h = $('hearts'); while (h.children.length > n) h.lastChild.remove();
   while (h.children.length < n) { const [x, y] = SPOTS[h.children.length]; h.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" style="left:${x}%;top:${y}%"><path d="M12 21 C4 15 2 11 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11 20 15 12 21 Z"/></svg>`); }
 }
@@ -403,7 +403,10 @@ cat.addEventListener('pointerdown', (e) => { rub = { x: e.clientX, y: e.clientY,
 cat.addEventListener('pointermove', (e) => {
   if (!rub) return;
   rub.d += Math.hypot(e.clientX - rub.x, e.clientY - rub.y); rub.x = e.clientX; rub.y = e.clientY;
-  const n = Math.min(5, Math.floor(rub.d / 40)); if (n > $('hearts').children.length) purr(n);
+  const n = Math.min(5, Math.floor(rub.d / 40)); if (n > $('hearts').children.length) {
+    if (!$('hearts').children.length) { sound.play('purr'); sound.fx = null; } // keeps purring as the race starts
+    purr(n);
+  }
   if (n && !rubTimer) rubTimer = setTimeout(() => begin(true), 1200);
 });
 cat.addEventListener('pointerup', () => { const ok = rub && rub.d >= 40; clearTimeout(rubTimer); rub = null; if (ok) { sound.unlock(); begin(true); } });
