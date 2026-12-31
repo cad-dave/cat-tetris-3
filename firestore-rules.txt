@@ -1,5 +1,5 @@
-    // Cat-Tetris version 3: one best time per player
-    match /catTetrisV3/{player} {
+    // Cat-Tetris version 3 (race to 4,500): one best time per player
+    match /catTetris4500/{player} {
       function goodTime() {
         return request.resource.data.keys().hasOnly(['name', 'time_ms'])
           && request.resource.data.name is string

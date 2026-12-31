@@ -3,7 +3,7 @@
 
 /* ---------- Settings you can tweak ---------- */
 const CONFIG = {
-  WIN_SCORE: 6000,
+  WIN_SCORE: 4500,
   POINTS: [0, 100, 200, 500, 1500],   // for 1, 2, 3 and 4 lines at once (same as version 2)
   LINES_PER_LEVEL: 8,
   LEVEL_BONUS: 0.3,                   // each level adds 30% to every clear
@@ -15,7 +15,7 @@ const CONFIG = {
 };
 // The shared record book (Firebase Firestore). This key only names the project and is meant to be
 // public: the database's own rules decide what anyone can read or save.
-const SHARED = { project: 'feb17tetris', key: 'AIzaSyDn65M2YeDjSw3sSRKQfCsTLwY_pjMUFLI', list: 'catTetrisV3' };
+const SHARED = { project: 'feb17tetris', key: 'AIzaSyDn65M2YeDjSw3sSRKQfCsTLwY_pjMUFLI', list: 'catTetris4500' };
 const THEMES = [['peach', 'Peach blush'], ['sage', 'Sage garden'], ['lavender', 'Lavender dusk'], ['night', 'Cozy night']];
 const COLS = 10, ROWS = 20, ART = 80;
 
@@ -29,12 +29,12 @@ const clock = (ms) => { const t = Math.floor(ms / 100); return Math.floor(t / 60
 
 /* ---------- Record book: best time per person, shared by everyone, with a copy on this phone ---------- */
 const records = {
-  all: store.get('records', {}), waiting: store.get('waiting', {}), online: false, busy: null,
+  all: store.get('records4500', {}), waiting: store.get('waiting4500', {}), online: false, busy: null,
   key: (name) => name.trim().toLowerCase(),
   list() { return Object.values(this.all).sort((a, b) => a.time - b.time); },
   best() { return this.list()[0] || null; },
   of(name) { return this.all[this.key(name)] || null; },
-  keep() { store.set('records', this.all); store.set('waiting', this.waiting); },
+  keep() { store.set('records4500', this.all); store.set('waiting4500', this.waiting); },
   put(name, rec) { const k = this.key(name); if (rec) this.all[k] = rec; else delete this.all[k]; this.keep(); },
   add(name, time) {
     const old = this.of(name), k = this.key(name); if (old && time >= old.time) return;
@@ -411,7 +411,7 @@ function win() {
   const time = Math.floor(run.ms / 100) * 100, top = records.best(), mine = records.of(name);
   saved = { time, name, before: mine }; records.add(name, time);
   finish(!top || time < top.time ? 'New record!' : !mine || time < mine.time ? 'Personal best!' : 'You did it!', clock(time),
-    mine && mine.time <= time ? 'Your best is still ' + clock(mine.time) : 'Your time to 6,000 points', true);
+    mine && mine.time <= time ? 'Your best is still ' + clock(mine.time) : 'Your time to 4,500 points', true);
 }
 function lose() {
   run.over = true; run.piece = null; cancelAnimationFrame(frameId); draw(); sound.stopMusic(); sound.play('gameover'); saved = null;
