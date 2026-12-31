@@ -12,6 +12,7 @@ const CONFIG = {
   REPEAT_DELAY: 170, REPEAT_EVERY: 48,// holding left or right
   LOCK_DELAY: 420, LOCK_RESETS: 12,
   CLEAR_TIME: 200,
+  PET_BONUS: 1,                       // extra long cats in every set of 7 when the start cat gets petted (0 turns it off)
 };
 // The shared record book (Firebase Firestore). This key only names the project and is meant to be
 // public: the database's own rules decide what anyone can read or save.
@@ -156,7 +157,7 @@ const art = new Image(); art.src = 'img/cats.webp';
 art.onload = () => { drawThemes(); if (run) draw(); };
 
 /* ---------- Game state ---------- */
-let run = null, cell = 24, frameId = 0;
+let run = null, cell = 24, frameId = 0, petted = false; // petted: hearts showed, so this race gets extra long cats
 const board = $('board'), bctx = board.getContext('2d'), nextC = $('next'), nctx = nextC.getContext('2d');
 
 function newRun() {
@@ -165,7 +166,7 @@ function newRun() {
   run.next = draw7(); spawn();
 }
 function draw7() {
-  if (!run.bag.length) { run.bag = KINDS.slice(); for (let i = 6; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [run.bag[i], run.bag[j]] = [run.bag[j], run.bag[i]]; } }
+  if (!run.bag.length) { run.bag = KINDS.slice(); if (petted) for (let i = 0; i < CONFIG.PET_BONUS; i++) run.bag.push('I'); for (let i = run.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [run.bag[i], run.bag[j]] = [run.bag[j], run.bag[i]]; } }
   return run.bag.pop();
 }
 function spawn() {
@@ -387,17 +388,17 @@ function purr(n) {
   const h = $('hearts'); while (h.children.length > n) h.lastChild.remove();
   while (h.children.length < n) { const [x, y] = SPOTS[h.children.length]; h.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" style="left:${x}%;top:${y}%"><path d="M12 21 C4 15 2 11 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 11 20 15 12 21 Z"/></svg>`); }
 }
-function begin() { clearTimeout(rubTimer); rub = null; if ($('pet').hidden || Date.now() - startedAt < 400) return; startedAt = Date.now(); start(); }
+function begin(byPet) { clearTimeout(rubTimer); rub = null; if ($('pet').hidden || Date.now() - startedAt < 400) return; startedAt = Date.now(); petted = byPet === true; start(); }
 cat.addEventListener('pointerdown', (e) => { rub = { x: e.clientX, y: e.clientY, d: 0 }; clearTimeout(rubTimer); rubTimer = 0; try { cat.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } });
 cat.addEventListener('pointermove', (e) => {
   if (!rub) return;
   rub.d += Math.hypot(e.clientX - rub.x, e.clientY - rub.y); rub.x = e.clientX; rub.y = e.clientY;
   const n = Math.min(5, Math.floor(rub.d / 40)); if (n > $('hearts').children.length) purr(n);
-  if (n && !rubTimer) rubTimer = setTimeout(begin, 1200);
+  if (n && !rubTimer) rubTimer = setTimeout(() => begin(true), 1200);
 });
-cat.addEventListener('pointerup', () => { const ok = rub && rub.d >= 40; clearTimeout(rubTimer); rub = null; if (ok) { sound.unlock(); begin(); } });
+cat.addEventListener('pointerup', () => { const ok = rub && rub.d >= 40; clearTimeout(rubTimer); rub = null; if (ok) { sound.unlock(); begin(true); } });
 cat.addEventListener('pointercancel', () => { clearTimeout(rubTimer); rub = null; purr(0); });
-cat.addEventListener('click', begin);
+cat.addEventListener('click', () => begin(false));
 
 function start() {
   sound.hushFx(); held.dir = 0; run = null; show('game');
