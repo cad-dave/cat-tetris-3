@@ -17,7 +17,7 @@
 <meta property="og:description" content="Race to 4,500 points with a pile of cats. Can you beat the best time?">
 <meta property="og:image" content="https://cad-dave.github.io/cat-tetris-3/img/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body data-cat="peach">
 <main id="app">
@@ -32,7 +32,7 @@
       <ol class="records" id="homeRecords"></ol>
     </div>
     <label for="player" id="nameLabel">Your name</label>
-    <input id="player" type="text" maxlength="10" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type your name">
+    <input id="player" type="text" maxlength="20" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type your name">
     <button id="play" class="main" type="button">Play</button>
   </section>
 
@@ -94,7 +94,7 @@
     <div id="savedAs">
       <span class="lab">Saved to the record book as</span>
       <div class="saved" id="savedRow"><b id="savedName"></b><button id="change" type="button">Change</button></div>
-      <form class="saved" id="renameForm" hidden><input id="rename" type="text" maxlength="10" aria-label="Name for the record book" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button type="submit">Save</button></form>
+      <form class="saved" id="renameForm" hidden><input id="rename" type="text" maxlength="20" aria-label="Name for the record book" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button type="submit">Save</button></form>
     </div>
     <div class="card flat"><h2>Record book</h2><ol class="records" id="finishRecords"></ol></div>
     <button id="again" class="main" type="button">Play again</button>
@@ -108,6 +108,6 @@ function oops(t) { var s = document.getElementById('state'); if (s) s.textConten
 window.onerror = function (m, src, line) { oops(m + ' (line ' + line + ')'); };
 window.addEventListener('load', function () { setTimeout(function () { var s = document.getElementById('state'); if (!window.catReady && s && !s.textContent) oops('the game file did not load. Please reload the page.'); }, 1500); });
 </script>
-<script src="game.js?v=10"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>

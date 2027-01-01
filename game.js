@@ -50,7 +50,7 @@ const records = {
       const d = await res.json();
       for (const doc of d.documents || []) {
         const n = doc.fields?.name?.stringValue, t = Number(doc.fields?.time_ms?.integerValue);
-        if (n && t > 0) { const k = this.key(n); if (!all[k] || t < all[k].time) all[k] = { name: n.slice(0, 10), time: t }; }
+        if (n && t > 0) { const k = this.key(n); if (!all[k] || t < all[k].time) all[k] = { name: n.slice(0, 20), time: t }; }
       }
       page = d.nextPageToken; if (!page) break;
     }
@@ -80,11 +80,12 @@ const records = {
     if (!$('pet').hidden && !rub) showBeat();
   },
 };
+const longer = (el, n) => el.classList.toggle('long', n.length > 10); // smaller letters for long names
 function showRecords(el, me) {
   const rows = records.list();
   el.replaceChildren(...(rows.length ? rows.map((r, i) => {
     const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'), c = document.createElement('b');
-    a.textContent = i + 1; b.textContent = r.name; c.textContent = clock(r.time); li.append(a, b, c);
+    a.textContent = i + 1; b.textContent = r.name; longer(b, r.name); c.textContent = clock(r.time); li.append(a, b, c);
     if (me && records.key(me) === records.key(r.name)) li.className = 'me';
     return li;
   }) : [Object.assign(document.createElement('li'), { className: 'none', textContent: 'No times yet. Finish a race to be first!' })]));
@@ -360,7 +361,7 @@ function show(id) {
   if (id === 'home') { showRecords($('homeRecords'), name); $('player').value = name; nudge(false); }
   if (id === 'pet') {
     const n = name.trim();
-    $('ready').textContent = n ? 'Ready, ' + n + '?' : 'Ready to race?';
+    $('ready').textContent = n ? 'Ready, ' + n + '?' : 'Ready to race?'; longer($('ready'), n);
     showBeat(); purr(0);
   }
 }
@@ -384,8 +385,8 @@ function setTheme(id) {
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => { sound.hushFx(); show(b.dataset.go); };
 
 const nudge = (on) => { $('nameLabel').textContent = on ? 'Enter your name to play' : 'Your name'; $('nameLabel').classList.toggle('bad', on); $('player').classList.toggle('bad', on); };
-$('player').oninput = () => { name = $('player').value.slice(0, 10); store.set('name', name.trim()); if (name.trim()) nudge(false); };
-function play() { name = $('player').value.slice(0, 10); store.set('name', name.trim()); if (!name.trim()) { nudge(true); $('player').focus(); return; } name = name.trim(); $('player').blur(); show('themes'); drawThemes(); }
+$('player').oninput = () => { name = $('player').value.slice(0, 20); store.set('name', name.trim()); if (name.trim()) nudge(false); };
+function play() { name = $('player').value.slice(0, 20); store.set('name', name.trim()); if (!name.trim()) { nudge(true); $('player').focus(); return; } name = name.trim(); $('player').blur(); show('themes'); drawThemes(); }
 $('play').onclick = play;
 // iPhone Safari can swallow the click after typing, so a finger lifting off the button counts too
 $('play').addEventListener('touchend', (e) => {
@@ -451,16 +452,16 @@ function finish(title, big, sub, won) {
   setTimeout(() => {
     if (run !== r || $('game').hidden) return;
     $('finishTitle').textContent = title; $('finishTime').textContent = big; $('finishSub').textContent = sub; $('savedAs').hidden = !won;
-    $('savedName').textContent = name; $('savedRow').hidden = false; $('change').hidden = false; $('renameForm').hidden = true; $('again').textContent = won ? 'Play again' : 'Try again';
+    $('savedName').textContent = name; longer($('savedName'), name); $('savedRow').hidden = false; $('change').hidden = false; $('renameForm').hidden = true; $('again').textContent = won ? 'Play again' : 'Try again';
     show('finish'); showFinishBook(); clearTimeout(sendTimer); sendTimer = setTimeout(sendNow, 3000);
   }, 900);
 }
 $('again').onclick = () => { sound.hushFx(); show('pet'); };
 $('change').onclick = () => { clearTimeout(sendTimer); $('savedRow').hidden = true; $('renameForm').hidden = false; $('rename').value = name; $('rename').focus(); $('rename').select(); };
 $('renameForm').onsubmit = (e) => {
-  e.preventDefault(); const n = $('rename').value.trim().slice(0, 10); if (!n || !saved) return;
+  e.preventDefault(); const n = $('rename').value.trim().slice(0, 20); if (!n || !saved) return;
   if (records.key(n) !== records.key(saved.name)) { records.unqueue(saved.name); records.put(saved.name, saved.before); saved.before = records.of(n); saved.name = n; records.add(n, saved.time); }
-  name = n; store.set('name', n); $('savedName').textContent = n; $('renameForm').hidden = true; $('savedRow').hidden = false; showFinishBook(); sendNow();
+  name = n; store.set('name', n); $('savedName').textContent = n; longer($('savedName'), n); $('renameForm').hidden = true; $('savedRow').hidden = false; showFinishBook(); sendNow();
 };
 
 // Keep the list fresh: when someone comes back to the game, and every 20 seconds while they wait on the home screen

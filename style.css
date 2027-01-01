@@ -117,3 +117,10 @@ form.saved{padding-left:6px}.saved input{height:44px;border-radius:12px;flex:1}
 .typing #home .big,.typing #home .card{display:none}
 /* Short phones (iPhone 8): name and Play sit near the top, away from Safari's bottom bar */
 @media (max-height:600px) and (pointer:coarse){#home h1{order:-5}#home .sub{order:-4}#home label{order:-3;margin-top:6px}#player{order:-2}#play{order:-1;margin:12px 0 5px}#home .big{margin-top:10px}#home .card{min-height:110px}}
+/* Names can be up to 20 characters: wrap or shorten them instead of spilling over */
+#ready,.beat,.saved b{max-width:100%;overflow-wrap:anywhere}
+.saved b{line-height:1.15}
+#ready{text-align:center}#ready.long{font-size:24px}.saved b.long{font-size:17px}
+.records li{gap:8px}.records li .long{font-size:16px;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+@media (max-height:600px){.photo{width:min(318px,78vw,42vh)}#pet #petCat{margin:10px 0}}
+@media (max-height:600px){#finish .big{width:70px}.flat{min-height:96px;margin:4px 0 8px;padding-top:10px}}
